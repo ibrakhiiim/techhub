@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/favorites_provider.dart';
-import '../widgets/cart_badge_button.dart';
 import '../widgets/product_card.dart';
 import '../widgets/status_views.dart';
 
@@ -15,10 +14,7 @@ class FavoritesScreen extends StatelessWidget {
     final favorites = context.watch<FavoritesProvider>().items;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Избранное'),
-        actions: const [CartBadgeButton()],
-      ),
+      appBar: AppBar(title: const Text('Избранное')),
       body: favorites.isEmpty
           ? ScrollableCenter(
               child: EmptyView(

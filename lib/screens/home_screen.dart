@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/products_provider.dart';
 import '../utils/formatters.dart';
-import '../widgets/cart_badge_button.dart';
 import '../widgets/category_chips.dart';
-import '../widgets/favorites_badge_button.dart';
 import '../widgets/product_card.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
@@ -23,16 +20,7 @@ class HomeScreen extends StatelessWidget {
           'TechHub',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
-        actions: [
-          const ThemeToggleButton(),
-          const FavoritesBadgeButton(),
-          const CartBadgeButton(),
-          IconButton(
-            tooltip: 'Профиль',
-            onPressed: () => context.push('/profile'),
-            icon: const Icon(Icons.person_outline),
-          ),
-        ],
+        actions: const [ThemeToggleButton()],
       ),
       body: const SafeArea(child: _CatalogBody()),
     );

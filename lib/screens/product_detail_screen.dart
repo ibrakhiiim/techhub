@@ -83,7 +83,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (product != null) return _ProductDetailsView(product: product);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Товар')),
+      appBar: AppBar(
+        title: const Text('Товар'),
+        leading: _backToCatalogButton(context),
+      ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ScrollableCenter(
@@ -114,7 +117,7 @@ class _ProductDetailsView extends StatelessWidget {
           persist: false,
           action: SnackBarAction(
             label: 'Открыть',
-            onPressed: () => router.push('/cart'),
+            onPressed: () => router.go('/cart'),
           ),
         ),
       );
@@ -127,6 +130,7 @@ class _ProductDetailsView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: _backToCatalogButton(context),
         title: Text(product.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           FavoriteButton(product: product),
@@ -257,7 +261,7 @@ class _ProductDetailsView extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: () => context.push('/cart'),
+                        onPressed: () => context.go('/cart'),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(52),
                         ),
@@ -297,4 +301,13 @@ class _InfoChip extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget? _backToCatalogButton(BuildContext context) {
+  if (context.canPop()) return null;
+  return IconButton(
+    tooltip: 'В каталог',
+    onPressed: () => context.go('/'),
+    icon: const Icon(Icons.arrow_back),
+  );
 }

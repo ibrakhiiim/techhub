@@ -14,7 +14,7 @@ class CartBadgeButton extends StatelessWidget {
 
     return IconButton(
       tooltip: 'Корзина',
-      onPressed: () => context.push('/cart'),
+      onPressed: () => context.go('/cart'),
       icon: Badge(
         isLabelVisible: count > 0,
         label: Text(badgeText(count)),
