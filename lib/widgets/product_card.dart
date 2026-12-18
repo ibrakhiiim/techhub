@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../utils/formatters.dart';
+import 'favorite_button.dart';
 import 'product_hero.dart';
 import 'product_image.dart';
 
@@ -48,6 +49,11 @@ class ProductCard extends StatelessWidget {
                       left: 8,
                       child: _DiscountLabel(percent: product.discountPercentage),
                     ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: FavoriteButton(product: product, small: true),
+                  ),
                 ],
               ),
             ),

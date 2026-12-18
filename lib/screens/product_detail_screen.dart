@@ -9,6 +9,7 @@ import '../services/api_service.dart';
 import '../utils/error_messages.dart';
 import '../utils/formatters.dart';
 import '../widgets/cart_badge_button.dart';
+import '../widgets/favorite_button.dart';
 import '../widgets/image_carousel.dart';
 import '../widgets/product_hero.dart';
 import '../widgets/quantity_selector.dart';
@@ -126,7 +127,10 @@ class _ProductDetailsView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(product.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: const [CartBadgeButton()],
+        actions: [
+          FavoriteButton(product: product),
+          const CartBadgeButton(),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),

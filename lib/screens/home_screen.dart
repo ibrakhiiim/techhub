@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/products_provider.dart';
 import '../widgets/cart_badge_button.dart';
 import '../widgets/category_chips.dart';
+import '../widgets/favorites_badge_button.dart';
 import '../widgets/product_card.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
@@ -23,6 +24,7 @@ class HomeScreen extends StatelessWidget {
         ),
         actions: [
           const ThemeToggleButton(),
+          const FavoritesBadgeButton(),
           const CartBadgeButton(),
           IconButton(
             tooltip: 'Профиль',

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/cart_item.dart';
+import '../models/product.dart';
 
 class StorageService {
   StorageService._(this._prefs);
@@ -11,6 +12,7 @@ class StorageService {
 
   static const String _themeKey = 'is_dark_mode';
   static const String _cartKey = 'cart_items';
+  static const String _favoritesKey = 'favorite_products';
 
   static Future<StorageService> create() async {
     final prefs = await SharedPreferences.getInstance();
@@ -29,6 +31,14 @@ class StorageService {
   Future<void> saveCart(List<CartItem> items) async {
     final json = jsonEncode(items.map((item) => item.toJson()).toList());
     await _prefs.setString(_cartKey, json);
+  }
+
+  List<Product> loadFavorites() =>
+      _decodeList(_prefs.getString(_favoritesKey), Product.fromJson);
+
+  Future<void> saveFavorites(List<Product> products) async {
+    final json = jsonEncode(products.map((p) => p.toJson()).toList());
+    await _prefs.setString(_favoritesKey, json);
   }
 
   List<T> _decodeList<T>(

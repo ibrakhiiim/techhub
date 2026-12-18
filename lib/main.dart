@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'providers/cart_provider.dart';
+import 'providers/favorites_provider.dart';
 import 'providers/products_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/api_service.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
           create: (_) => ProductsProvider(api)..loadProducts(),
         ),
         ChangeNotifierProvider(create: (_) => CartProvider(storage)),
+        ChangeNotifierProvider(create: (_) => FavoritesProvider(storage)),
       ],
       child: const TechHubApp(),
     ),

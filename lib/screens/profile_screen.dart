@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/cart_provider.dart';
+import '../providers/favorites_provider.dart';
 import '../providers/theme_provider.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -12,6 +13,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.watch<ThemeProvider>().isDark;
     final cartCount = context.watch<CartProvider>().totalCount;
+    final favoritesCount = context.watch<FavoritesProvider>().count;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Профиль')),
@@ -34,6 +36,12 @@ class ProfileScreen extends StatelessWidget {
                   title: const Text('В корзине'),
                   trailing: Text('$cartCount шт.'),
                   onTap: () => context.push('/cart'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.favorite_border),
+                  title: const Text('В избранном'),
+                  trailing: Text('$favoritesCount'),
+                  onTap: () => context.push('/favorites'),
                 ),
               ],
             ),

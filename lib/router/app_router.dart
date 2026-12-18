@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../screens/cart_screen.dart';
+import '../screens/favorites_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/not_found_screen.dart';
 import '../screens/product_detail_screen.dart';
@@ -23,6 +24,10 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: 'cart',
           builder: (context, state) => const CartScreen(),
+        ),
+        GoRoute(
+          path: 'favorites',
+          builder: (context, state) => const FavoritesScreen(),
         ),
         GoRoute(
           path: 'profile',
