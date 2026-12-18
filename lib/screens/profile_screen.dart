@@ -13,12 +13,35 @@ import '../providers/theme_provider.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Выйти из аккаунта?'),
+        content: const Text('Токен будет удалён с телефона.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Выйти'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await context.read<AuthProvider>().logout();
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = context.watch<AuthProvider>().session;
     final isDark = context.watch<ThemeProvider>().isDark;
     final cartCount = context.watch<CartProvider>().totalCount;
     final favoritesCount = context.watch<FavoritesProvider>().count;
+    final errorColor = Theme.of(context).colorScheme.error;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Профиль')),
@@ -68,6 +91,19 @@ class ProfileScreen extends StatelessWidget {
               subtitle: Text('narxoz://store/product/121'),
             ),
           ),
+          if (session != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.logout, color: errorColor),
+                title: Text(
+                  'Выйти из аккаунта',
+                  style: TextStyle(color: errorColor),
+                ),
+                onTap: () => _confirmLogout(context),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -223,10 +259,6 @@ class _AccountInfo extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        TextButton(
-          onPressed: () => context.read<AuthProvider>().logout(),
-          child: const Text('Выйти'),
         ),
       ],
     );

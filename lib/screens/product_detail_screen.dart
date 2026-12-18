@@ -111,6 +111,7 @@ class _ProductDetailsView extends StatelessWidget {
         SnackBar(
           content: Text('«${product.title}» в корзине'),
           duration: const Duration(seconds: 2),
+          persist: false,
           action: SnackBarAction(
             label: 'Открыть',
             onPressed: () => router.push('/cart'),
