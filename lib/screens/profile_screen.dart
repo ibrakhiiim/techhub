@@ -60,6 +60,14 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.link),
+              title: Text('Deep link'),
+              subtitle: Text('narxoz://store/product/121'),
+            ),
+          ),
         ],
       ),
     );
