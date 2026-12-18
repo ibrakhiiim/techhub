@@ -12,7 +12,9 @@ class FavoriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isFavorite = context.watch<FavoritesProvider>().isFavorite(product.id);
+    final isFavorite = context.select<FavoritesProvider, bool>(
+      (favorites) => favorites.isFavorite(product.id),
+    );
     final colors = Theme.of(context).colorScheme;
 
     return IconButton(

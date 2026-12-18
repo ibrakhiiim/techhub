@@ -112,7 +112,9 @@ class _AddToCartButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quantity = context.watch<CartProvider>().quantityOf(product.id);
+    final quantity = context.select<CartProvider, int>(
+      (cart) => cart.quantityOf(product.id),
+    );
 
     return IconButton.filledTonal(
       tooltip: 'В корзину',
