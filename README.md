@@ -100,10 +100,14 @@ Test account: `emilys` / `emilyspass`.
 
 ## Screenshots
 
-| Catalog | Product | Cart |
+| Catalog | Product | Favorites |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/catalog.png" width="220"> | <img src="docs/screenshots/product.png" width="220"> | <img src="docs/screenshots/cart.png" width="220"> |
+| <img src="docs/screenshots/catalog.png" width="220"> | <img src="docs/screenshots/product.png" width="220"> | <img src="docs/screenshots/favorites.png" width="220"> |
 
-| Error + Retry | Dark mode | Profile (login) |
+| Cart | Order placed | Profile |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/error.png" width="220"> | <img src="docs/screenshots/dark.png" width="220"> | <img src="docs/screenshots/profile.png" width="220"> |
+| <img src="docs/screenshots/cart.png" width="220"> | <img src="docs/screenshots/order.png" width="220"> | <img src="docs/screenshots/profile.png" width="220"> |
+
+| Badges synced (cart + favorites) |
+| :---: |
+| <img src="docs/screenshots/badges.png" width="220"> |
