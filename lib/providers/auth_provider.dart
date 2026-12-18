@@ -7,8 +7,7 @@ import '../services/secure_storage_service.dart';
 import '../utils/error_messages.dart';
 
 class AuthProvider extends ChangeNotifier {
-  AuthProvider(this._api, this._secureStorage, {UserSession? initialSession})
-      : _session = initialSession;
+  AuthProvider(this._api, this._secureStorage);
 
   final ApiService _api;
   final SecureStorageService _secureStorage;
@@ -16,13 +15,22 @@ class AuthProvider extends ChangeNotifier {
   UserSession? _session;
   AppUser? _user;
   bool _isLoading = false;
+  bool _isRestoring = true;
   String? _error;
 
   UserSession? get session => _session;
   AppUser? get user => _user;
   bool get isLoggedIn => _session != null;
   bool get isLoading => _isLoading;
+  bool get isRestoring => _isRestoring;
   String? get error => _error;
+
+  Future<void> restoreSession() async {
+    _session = await _secureStorage.readSession();
+    _isRestoring = false;
+    notifyListeners();
+    await validateSession();
+  }
 
   Future<void> validateSession() async {
     final session = _session;

@@ -11,11 +11,12 @@ class SecureStorageService {
 
   static const String _tokenKey = 'auth_token';
   static const String _nameKey = 'user_name';
+  static const Duration _timeout = Duration(seconds: 3);
 
   Future<UserSession?> readSession() async {
     try {
-      final token = await _storage.read(key: _tokenKey);
-      final name = await _storage.read(key: _nameKey);
+      final token = await _storage.read(key: _tokenKey).timeout(_timeout);
+      final name = await _storage.read(key: _nameKey).timeout(_timeout);
       if (token == null || name == null) return null;
       return UserSession(name: name, token: token);
     } catch (_) {
@@ -24,12 +25,12 @@ class SecureStorageService {
   }
 
   Future<void> saveSession(UserSession session) async {
-    await _storage.write(key: _tokenKey, value: session.token);
-    await _storage.write(key: _nameKey, value: session.name);
+    await _storage.write(key: _tokenKey, value: session.token).timeout(_timeout);
+    await _storage.write(key: _nameKey, value: session.name).timeout(_timeout);
   }
 
   Future<void> clear() async {
-    await _storage.delete(key: _tokenKey);
-    await _storage.delete(key: _nameKey);
+    await _storage.delete(key: _tokenKey).timeout(_timeout);
+    await _storage.delete(key: _nameKey).timeout(_timeout);
   }
 }

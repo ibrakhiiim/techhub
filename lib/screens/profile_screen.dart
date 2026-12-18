@@ -47,7 +47,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final session = context.watch<AuthProvider>().session;
+    final auth = context.watch<AuthProvider>();
+    final session = auth.session;
     final themeMode = context.watch<ThemeProvider>().themeMode;
     final cartCount = context.watch<CartProvider>().totalCount;
     final favoritesCount = context.watch<FavoritesProvider>().count;
@@ -61,9 +62,11 @@ class ProfileScreen extends StatelessWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: session == null
-                  ? const _LoginForm()
-                  : _AccountInfo(session: session),
+              child: auth.isRestoring
+                  ? const Center(child: CircularProgressIndicator())
+                  : session == null
+                      ? const _LoginForm()
+                      : _AccountInfo(session: session),
             ),
           ),
           const SizedBox(height: 12),

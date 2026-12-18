@@ -17,7 +17,6 @@ Future<void> main() async {
   final storage = await StorageService.create();
   final themeMode = storage.loadThemeMode();
   const secureStorage = SecureStorageService();
-  final session = await secureStorage.readSession();
   final api = ApiService();
 
   runApp(
@@ -33,8 +32,8 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CartProvider(storage)),
         ChangeNotifierProvider(create: (_) => FavoritesProvider(storage)),
         ChangeNotifierProvider(
-          create: (_) => AuthProvider(api, secureStorage, initialSession: session)
-            ..validateSession(),
+          lazy: false,
+          create: (_) => AuthProvider(api, secureStorage)..restoreSession(),
         ),
       ],
       child: const TechHubApp(),
