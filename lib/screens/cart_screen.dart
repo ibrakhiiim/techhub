@@ -33,10 +33,14 @@ class CartScreen extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    context.read<CartProvider>().clear();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Заказ оформлен! Спасибо за покупку 🎉')),
+    final cart = context.read<CartProvider>();
+    final order = (
+      number: DateTime.now().millisecondsSinceEpoch % 100000,
+      count: cart.totalCount,
+      total: cart.totalPrice,
     );
+    cart.clear();
+    context.push('/order-success', extra: order);
   }
 
   Future<void> _confirmClear(BuildContext context) async {
