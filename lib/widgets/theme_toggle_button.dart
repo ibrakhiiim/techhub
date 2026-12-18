@@ -8,11 +8,13 @@ class ThemeToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<ThemeProvider>().isDark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return IconButton(
       tooltip: isDark ? 'Светлая тема' : 'Тёмная тема',
-      onPressed: () => context.read<ThemeProvider>().toggleTheme(),
+      onPressed: () => context
+          .read<ThemeProvider>()
+          .setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark),
       icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
     );
   }

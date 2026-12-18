@@ -15,7 +15,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final storage = await StorageService.create();
-  final isDark = storage.loadIsDark();
+  final themeMode = storage.loadThemeMode();
   const secureStorage = SecureStorageService();
   final session = await secureStorage.readSession();
   final api = ApiService();
@@ -25,7 +25,7 @@ Future<void> main() async {
       providers: [
         Provider<ApiService>.value(value: api),
         ChangeNotifierProvider(
-          create: (_) => ThemeProvider(storage, isDark: isDark),
+          create: (_) => ThemeProvider(storage, initialMode: themeMode),
         ),
         ChangeNotifierProvider(
           create: (_) => ProductsProvider(api)..loadProducts(),

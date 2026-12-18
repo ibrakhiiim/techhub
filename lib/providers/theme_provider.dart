@@ -5,18 +5,18 @@ import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 
 class ThemeProvider extends ChangeNotifier {
-  ThemeProvider(this._storage, {required bool isDark}) : _isDark = isDark;
+  ThemeProvider(this._storage, {required ThemeMode initialMode})
+      : _themeMode = initialMode;
 
   final StorageService _storage;
-  bool _isDark;
+  ThemeMode _themeMode;
 
-  bool get isDark => _isDark;
+  ThemeMode get themeMode => _themeMode;
 
-  ThemeMode get themeMode => _isDark ? ThemeMode.dark : ThemeMode.light;
-
-  void toggleTheme() {
-    _isDark = !_isDark;
+  void setThemeMode(ThemeMode mode) {
+    if (mode == _themeMode) return;
+    _themeMode = mode;
     notifyListeners();
-    unawaited(_storage.saveIsDark(_isDark));
+    unawaited(_storage.saveThemeMode(mode));
   }
 }

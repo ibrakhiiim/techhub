@@ -10,6 +10,16 @@ import '../providers/cart_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../providers/theme_provider.dart';
 
+const _themeOptions = [
+  (mode: ThemeMode.light, label: 'Светлая', icon: Icons.light_mode_outlined),
+  (mode: ThemeMode.dark, label: 'Тёмная', icon: Icons.dark_mode_outlined),
+  (
+    mode: ThemeMode.system,
+    label: 'Как в системе',
+    icon: Icons.settings_suggest_outlined,
+  ),
+];
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -38,7 +48,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<AuthProvider>().session;
-    final isDark = context.watch<ThemeProvider>().isDark;
+    final themeMode = context.watch<ThemeProvider>().themeMode;
     final cartCount = context.watch<CartProvider>().totalCount;
     final favoritesCount = context.watch<FavoritesProvider>().count;
     final errorColor = Theme.of(context).colorScheme.error;
@@ -60,13 +70,23 @@ class ProfileScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.dark_mode_outlined),
-                  title: const Text('Тёмная тема'),
-                  subtitle: const Text('Сохраняется после перезапуска'),
-                  value: isDark,
-                  onChanged: (_) => context.read<ThemeProvider>().toggleTheme(),
+                const ListTile(
+                  title: Text('Тема'),
+                  subtitle: Text('Сохраняется после перезапуска'),
                 ),
+                for (final option in _themeOptions)
+                  ListTile(
+                    leading: Icon(option.icon),
+                    title: Text(option.label),
+                    trailing: themeMode == option.mode
+                        ? Icon(
+                            Icons.check_circle,
+                            color: Theme.of(context).colorScheme.primary,
+                          )
+                        : null,
+                    onTap: () =>
+                        context.read<ThemeProvider>().setThemeMode(option.mode),
+                  ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.shopping_cart_outlined),
