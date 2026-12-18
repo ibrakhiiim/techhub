@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../models/catalog_result.dart';
 import '../models/product.dart';
 
 class ApiException implements Exception {
@@ -34,9 +35,35 @@ class ApiService {
     'mobile-accessories',
   ];
 
-  Future<List<Product>> fetchTechProducts() async {
-    final lists = await Future.wait(techCategories.map(fetchByCategory));
-    return lists.expand((list) => list).toList();
+  Future<CatalogResult> fetchTechProducts() async {
+    final results = await Future.wait(techCategories.map(_fetchCategorySafely));
+
+    final products = <Product>[];
+    final failed = <String>[];
+    Object? firstError;
+
+    for (var i = 0; i < results.length; i++) {
+      final error = results[i].error;
+      if (error == null) {
+        products.addAll(results[i].products);
+      } else {
+        failed.add(techCategories[i]);
+        firstError ??= error;
+      }
+    }
+
+    if (products.isEmpty && firstError != null) throw firstError;
+    return CatalogResult(products: products, failedCategories: failed);
+  }
+
+  Future<({List<Product> products, Object? error})> _fetchCategorySafely(
+    String category,
+  ) async {
+    try {
+      return (products: await fetchByCategory(category), error: null);
+    } catch (e) {
+      return (products: const <Product>[], error: e);
+    }
   }
 
   Future<List<Product>> fetchByCategory(String category) async {

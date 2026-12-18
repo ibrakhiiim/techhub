@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/catalog_result.dart';
 import '../models/product.dart';
 import '../services/api_service.dart';
 import '../utils/error_messages.dart';
@@ -18,6 +19,7 @@ class ProductsProvider extends ChangeNotifier {
 
   LoadStatus _status = LoadStatus.loading;
   List<Product> _products = [];
+  List<String> _failedCategories = [];
   String? _errorMessage;
   String _selectedCategory = allCategories;
   String _query = '';
@@ -27,6 +29,8 @@ class ProductsProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String get selectedCategory => _selectedCategory;
   String get query => _query;
+
+  List<String> get failedCategories => List.unmodifiable(_failedCategories);
 
   List<String> get categories =>
       const [allCategories, ...ApiService.techCategories];
@@ -47,24 +51,39 @@ class ProductsProvider extends ChangeNotifier {
     _status = LoadStatus.loading;
     _errorMessage = null;
     notifyListeners();
-    await _fetch();
-  }
 
-  Future<void> refresh() async {
-    if (_status == LoadStatus.loading) return;
-    await _fetch();
-  }
-
-  Future<void> _fetch() async {
     try {
-      _products = await _api.fetchTechProducts();
-      _status = LoadStatus.success;
-      _errorMessage = null;
+      _apply(await _api.fetchTechProducts());
     } catch (e) {
       _errorMessage = describeError(e);
       _status = LoadStatus.error;
     }
     notifyListeners();
+  }
+
+  Future<String?> refresh() async {
+    if (_status == LoadStatus.loading) return null;
+
+    try {
+      _apply(await _api.fetchTechProducts());
+      notifyListeners();
+      return null;
+    } catch (e) {
+      final message = describeError(e);
+      if (_products.isNotEmpty) return message;
+
+      _errorMessage = message;
+      _status = LoadStatus.error;
+      notifyListeners();
+      return null;
+    }
+  }
+
+  void _apply(CatalogResult result) {
+    _products = result.products;
+    _failedCategories = result.failedCategories;
+    _status = LoadStatus.success;
+    _errorMessage = null;
   }
 
   void selectCategory(String category) {
