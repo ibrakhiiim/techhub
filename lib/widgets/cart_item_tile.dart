@@ -13,6 +13,28 @@ class CartItemTile extends StatelessWidget {
 
   final CartItem item;
 
+  void _removeWithUndo(BuildContext context) {
+    final cart = context.read<CartProvider>();
+    final index = cart.items.indexWhere(
+      (entry) => entry.product.id == item.product.id,
+    );
+    cart.remove(item.product.id);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('«${item.product.title}» удалён из корзины'),
+          duration: const Duration(seconds: 4),
+          persist: false,
+          action: SnackBarAction(
+            label: 'Отменить',
+            onPressed: () => cart.restore(item, index: index),
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -21,7 +43,7 @@ class CartItemTile extends StatelessWidget {
     return Dismissible(
       key: ValueKey('cart-${product.id}'),
       direction: DismissDirection.endToStart,
-      onDismissed: (_) => context.read<CartProvider>().remove(product.id),
+      onDismissed: (_) => _removeWithUndo(context),
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 24),

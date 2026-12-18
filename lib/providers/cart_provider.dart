@@ -56,6 +56,13 @@ class CartProvider extends ChangeNotifier {
     _update(Map.of(_items)..remove(productId));
   }
 
+  void restore(CartItem item, {int? index}) {
+    final items = _items.values.toList();
+    final position = (index ?? items.length).clamp(0, items.length).toInt();
+    items.insert(position, item);
+    _update({for (final entry in items) entry.product.id: entry});
+  }
+
   void clear() {
     if (_items.isEmpty) return;
     _update({});
