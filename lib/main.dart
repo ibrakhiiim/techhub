@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
+import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/favorites_provider.dart';
 import 'providers/products_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/api_service.dart';
+import 'services/secure_storage_service.dart';
 import 'services/storage_service.dart';
 
 Future<void> main() async {
@@ -14,6 +16,8 @@ Future<void> main() async {
 
   final storage = await StorageService.create();
   final isDark = storage.loadIsDark();
+  const secureStorage = SecureStorageService();
+  final session = await secureStorage.readSession();
   final api = ApiService();
 
   runApp(
@@ -28,6 +32,10 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(create: (_) => CartProvider(storage)),
         ChangeNotifierProvider(create: (_) => FavoritesProvider(storage)),
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(api, secureStorage, initialSession: session)
+            ..validateSession(),
+        ),
       ],
       child: const TechHubApp(),
     ),

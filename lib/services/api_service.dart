@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../models/app_user.dart';
 import '../models/catalog_result.dart';
 import '../models/product.dart';
 
@@ -20,6 +21,11 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+class UnauthorizedException extends ApiException {
+  const UnauthorizedException()
+      : super('Сессия истекла. Войдите снова.', statusCode: 401);
+}
+
 class ApiService {
   ApiService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -27,6 +33,7 @@ class ApiService {
 
   static const String baseUrl = 'https://dummyjson.com';
   static const Duration _timeout = Duration(seconds: 12);
+  static const int _tokenLifetimeMinutes = 60 * 24 * 30;
 
   static const List<String> techCategories = [
     'smartphones',
@@ -84,6 +91,51 @@ class ApiService {
   Future<Product> fetchProductById(int id) async {
     final data = await _getJson('/products/$id');
     return Product.fromJson(data);
+  }
+
+  Future<({String token, AppUser user})> login({
+    required String username,
+    required String password,
+  }) async {
+    final response = await _send(
+      () => _client.post(
+        Uri.parse('$baseUrl/auth/login'),
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'username': username,
+          'password': password,
+          'expiresInMins': _tokenLifetimeMinutes,
+        }),
+      ),
+    );
+
+    if (response.statusCode == 400 || response.statusCode == 401) {
+      throw ApiException(
+        'Неверный логин или пароль',
+        statusCode: response.statusCode,
+      );
+    }
+
+    final data = _decode(response);
+    final token = data['accessToken'] as String?;
+    if (token == null) {
+      throw const FormatException('В ответе нет accessToken');
+    }
+    return (token: token, user: AppUser.fromJson(data));
+  }
+
+  Future<AppUser> fetchCurrentUser(String token) async {
+    final response = await _send(
+      () => _client.get(
+        Uri.parse('$baseUrl/auth/me'),
+        headers: {'Authorization': 'Bearer $token'},
+      ),
+    );
+
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      throw const UnauthorizedException();
+    }
+    return AppUser.fromJson(_decode(response));
   }
 
   Future<http.Response> _send(Future<http.Response> Function() request) async {
