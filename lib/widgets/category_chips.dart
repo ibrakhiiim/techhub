@@ -4,6 +4,14 @@ import 'package:provider/provider.dart';
 import '../providers/products_provider.dart';
 import '../utils/formatters.dart';
 
+IconData _categoryIcon(String slug) => switch (slug) {
+      'smartphones' => Icons.smartphone,
+      'laptops' => Icons.laptop_mac,
+      'tablets' => Icons.tablet_mac,
+      'mobile-accessories' => Icons.headphones,
+      _ => Icons.apps,
+    };
+
 class CategoryChips extends StatelessWidget {
   const CategoryChips({super.key});
 
@@ -20,6 +28,8 @@ class CategoryChips extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
+                avatar: Icon(_categoryIcon(category), size: 18),
+                showCheckmark: false,
                 label: Text(categoryLabel(category)),
                 selected: category == provider.selectedCategory,
                 onSelected: (_) =>

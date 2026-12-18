@@ -8,7 +8,7 @@ Final project — *Cross-Platform Mobile Application Development*, Narxoz Univer
 
 | Area | What's inside |
 | --- | --- |
-| Screens & navigation | Catalog, Product details, Cart, Favorites, Profile — connected with **GoRouter** |
+| Screens & navigation | Catalog, Product details, Cart, Favorites, Profile, Order success — **GoRouter** with a bottom `NavigationBar` (`StatefulShellRoute`) |
 | UI/UX | **Hero** animation (catalog → product), **PageView** photo carousel, **Pull-to-Refresh**, responsive grid (2 → 5 columns), no RenderFlex overflow |
 | State management | **Provider** (`ChangeNotifier`): `ProductsProvider`, `CartProvider`, `FavoritesProvider`, `ThemeProvider`, `AuthProvider` |
 | Multi-screen sync | Add to cart on the Product screen → cart badge updates on every screen instantly |
@@ -19,8 +19,10 @@ Final project — *Cross-Platform Mobile Application Development*, Narxoz Univer
 | Auth & security | Real login via `POST /auth/login`; JWT stored in `flutter_secure_storage` (Android KeyStore / iOS Keychain) and sent as `Authorization: Bearer` to `GET /auth/me`; expired token → automatic logout |
 | Performance | `context.select` in product cards — only the changed card rebuilds |
 | Tests | Unit tests for models, cart persistence and API error handling (`MockClient`) |
+| Theme | Light, dark or system theme, saved on disk |
+| Cart UX | Swipe to delete with **Undo**, order confirmation screen |
 | Deep linking | `narxoz://store/product/<id>` opens the product directly |
-| Search | Real-time search with **400 ms debounce** + category filter |
+| Search | Real-time search with **400 ms debounce**, category filter and sorting (price, rating) |
 | Branding | Custom app icon and native splash screen |
 
 ## Architecture

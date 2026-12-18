@@ -77,6 +77,17 @@ class ProductCard extends StatelessWidget {
                         product.rating.toStringAsFixed(1),
                         style: theme.textTheme.bodySmall,
                       ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          product.brand ?? categoryLabel(product.category),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.outline,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   Row(
