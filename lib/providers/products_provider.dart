@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/catalog_result.dart';
 import '../models/product.dart';
+import '../models/sort_option.dart';
 import '../services/api_service.dart';
 import '../utils/error_messages.dart';
 
@@ -23,12 +24,14 @@ class ProductsProvider extends ChangeNotifier {
   String? _errorMessage;
   String _selectedCategory = allCategories;
   String _query = '';
+  SortOption _sort = SortOption.popular;
   Timer? _debounce;
 
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
   String get selectedCategory => _selectedCategory;
   String get query => _query;
+  SortOption get sort => _sort;
 
   List<String> get failedCategories => List.unmodifiable(_failedCategories);
 
@@ -37,7 +40,7 @@ class ProductsProvider extends ChangeNotifier {
 
   List<Product> get visibleProducts {
     final q = _query.toLowerCase();
-    return _products.where((product) {
+    final result = _products.where((product) {
       final matchesCategory = _selectedCategory == allCategories ||
           product.category == _selectedCategory;
       final matchesQuery = q.isEmpty ||
@@ -45,6 +48,24 @@ class ProductsProvider extends ChangeNotifier {
           (product.brand?.toLowerCase().contains(q) ?? false);
       return matchesCategory && matchesQuery;
     }).toList();
+
+    switch (_sort) {
+      case SortOption.popular:
+        break;
+      case SortOption.priceLow:
+        result.sort((a, b) => a.price.compareTo(b.price));
+      case SortOption.priceHigh:
+        result.sort((a, b) => b.price.compareTo(a.price));
+      case SortOption.rating:
+        result.sort((a, b) => b.rating.compareTo(a.rating));
+    }
+    return result;
+  }
+
+  void setSort(SortOption sort) {
+    if (sort == _sort) return;
+    _sort = sort;
+    notifyListeners();
   }
 
   Future<void> loadProducts() async {

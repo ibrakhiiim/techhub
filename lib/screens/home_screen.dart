@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/sort_option.dart';
 import '../providers/products_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/category_chips.dart';
@@ -60,6 +61,8 @@ class _CatalogBody extends StatelessWidget {
             ),
           ),
           const SliverToBoxAdapter(child: CategoryChips()),
+          if (provider.status == LoadStatus.success && products.isNotEmpty)
+            SliverToBoxAdapter(child: _CatalogHeader(count: products.length)),
           if (showPartialWarning)
             SliverToBoxAdapter(
               child: _PartialLoadBanner(categories: provider.failedCategories),
@@ -134,6 +137,60 @@ class _PartialLoadBanner extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CatalogHeader extends StatelessWidget {
+  const _CatalogHeader({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final sort = context.watch<ProductsProvider>().sort;
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              productsCountLabel(count),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.outline,
+              ),
+            ),
+          ),
+          PopupMenuButton<SortOption>(
+            initialValue: sort,
+            tooltip: 'Сортировка',
+            onSelected: (option) =>
+                context.read<ProductsProvider>().setSort(option),
+            itemBuilder: (context) => [
+              for (final option in SortOption.values)
+                PopupMenuItem(value: option, child: Text(option.label)),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.sort, size: 18, color: theme.colorScheme.primary),
+                  const SizedBox(width: 4),
+                  Text(
+                    sort.label,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
