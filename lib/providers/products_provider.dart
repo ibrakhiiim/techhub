@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/product.dart';
@@ -12,24 +14,33 @@ class ProductsProvider extends ChangeNotifier {
   final ApiService _api;
 
   static const String allCategories = 'all';
+  static const Duration _debounceDelay = Duration(milliseconds: 400);
 
   LoadStatus _status = LoadStatus.loading;
   List<Product> _products = [];
   String? _errorMessage;
   String _selectedCategory = allCategories;
+  String _query = '';
+  Timer? _debounce;
 
   LoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
   String get selectedCategory => _selectedCategory;
+  String get query => _query;
 
   List<String> get categories =>
       const [allCategories, ...ApiService.techCategories];
 
   List<Product> get visibleProducts {
-    if (_selectedCategory == allCategories) return List.unmodifiable(_products);
-    return _products
-        .where((product) => product.category == _selectedCategory)
-        .toList();
+    final q = _query.toLowerCase();
+    return _products.where((product) {
+      final matchesCategory = _selectedCategory == allCategories ||
+          product.category == _selectedCategory;
+      final matchesQuery = q.isEmpty ||
+          product.title.toLowerCase().contains(q) ||
+          (product.brand?.toLowerCase().contains(q) ?? false);
+      return matchesCategory && matchesQuery;
+    }).toList();
   }
 
   Future<void> loadProducts() async {
@@ -62,10 +73,30 @@ class ProductsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(_debounceDelay, () {
+      _query = value.trim();
+      notifyListeners();
+    });
+  }
+
+  void clearSearch() {
+    _debounce?.cancel();
+    _query = '';
+    notifyListeners();
+  }
+
   Product? findById(int id) {
     for (final product in _products) {
       if (product.id == id) return product;
     }
     return null;
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
   }
 }

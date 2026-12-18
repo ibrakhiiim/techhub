@@ -6,6 +6,7 @@ import '../providers/products_provider.dart';
 import '../widgets/cart_badge_button.dart';
 import '../widgets/category_chips.dart';
 import '../widgets/product_card.dart';
+import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
 import '../widgets/theme_toggle_button.dart';
 
@@ -47,7 +48,14 @@ class _CatalogBody extends StatelessWidget {
       onRefresh: () => context.read<ProductsProvider>().refresh(),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: SearchField(),
+            ),
+          ),
           const SliverToBoxAdapter(child: CategoryChips()),
 
           if (provider.status == LoadStatus.loading)
@@ -67,9 +75,9 @@ class _CatalogBody extends StatelessWidget {
             const SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyView(
-                icon: Icons.inventory_2_outlined,
-                title: 'Товаров нет',
-                subtitle: 'Попробуйте другую категорию',
+                icon: Icons.search_off,
+                title: 'Ничего не найдено',
+                subtitle: 'Попробуйте другой запрос или категорию',
               ),
             )
           else
